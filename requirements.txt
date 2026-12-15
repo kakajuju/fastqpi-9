@@ -1,0 +1,4 @@
+# 1장 : FastAPI 기본 (uvicorn, jinja2, python-multipart, httpx 포함)
+fastapi[standard]==0.162.7
+
+
