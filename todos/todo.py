@@ -46,7 +46,7 @@ def retrieve_todos_model() -> TodoItems:    #응답하려는 데이터와 응답
     #(id, item)     (item)
     items = [ TodoItem(item = todo.item) for todo in todo_list ]
 
-    return TodoItems(todos=todo_list)
+    return TodoItems(todos=items)
 
 
 # 단건 조회 : GET /todo/1
