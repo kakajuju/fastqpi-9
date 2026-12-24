@@ -2,7 +2,7 @@
 from pydantic import BaseModel
 
 class Todo(BaseModel):
-    id: int
+    id: int | None = None       #from 에서 요청시, id 생략가능. TodoForm 따로 확장도 가능
     item: str
 
     #문서(/docs)에 보여둘 데이터 예시
