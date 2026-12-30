@@ -1,6 +1,5 @@
-# models/events.py
+# models/events.py  
 # 이벤트 처리와 관련된 모델
-
 
 
 from pydantic import BaseModel
@@ -12,6 +11,7 @@ from sqlmodel import SQLModel
 
 # SQLModel  BaseModel 을 상속받음
 
+
 class EventBase(SQLModel):
     title: str              # 이벤트 제목
     image: str              # 이미지 주소
@@ -19,16 +19,20 @@ class EventBase(SQLModel):
     tags: list[str]         # 태그 목록
     location: str           # 장소 (온라인이면 Google Meet, Zoom ...)
 
-# id 없는 공통필드 -> EventBase
+#id 없는 공통필드 -> EventBase
 
 #공통필드 + id --> DB event 테이블의 한 행
-# class Event(EventBase, table=True):
+#class Event(EventBase, table=True):
 class Event(EventBase):
     id: int
+    creator_id: int | None = None
 
 
-# 웹 생성 요청 바디
+# 웹 생성 요청 바디 
 class EventCreate(EventBase):
+    creator_id: int | None = None #추후에는 입력말고 자동지정
+
+
     model_config = {
         "json_schema_extra": {
             "examples": [
@@ -45,18 +49,18 @@ class EventCreate(EventBase):
 
 # 수정 요청 바디 모델
 class EventUpdate(SQLModel):
-    title: str | None = None
-    image: str | None = None
-    description: str | None = None
-    tags: list[str] | None = None
-    location: str | None = None
+    title: str | None = None            
+    image: str  | None = None                    
+    description: str | None = None               
+    tags: list[str]  | None = None               
+    location: str   | None = None                
 
     model_config = {
-            "json_schema_extra": {
-                "examples": [
-                    {
-                        "title": "title 수정"
-                    }
-                ]
-            }
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "title": "title 수정"
+                }
+            ]
         }
+    }
