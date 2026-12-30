@@ -10,7 +10,7 @@ DELETE /event/      전체삭제
 # uvicorn main:app --reload
 
 from fastapi import APIRouter, HTTPException, status, Depends
-from models.events import Event, EventCreate
+from models.events import Event, EventCreate, EventUpdate
 from sqlmodel import Session
 from database.connection import get_session
 from repositories import events as event_repository
@@ -48,19 +48,30 @@ def create_event(event: EventCreate, session: SessionDep) -> dict:
     new_event = event_repository.create_event(session, event)
     return {"message":"이벤트 등록 성공", "new_event_id":new_event.id}
 
-'''
+
 @event_router.delete("/{id}")
-def delete_event(id:int) -> dict:
-    for event in events:
-        if event.id == id:
-            events.remove(event)
+def delete_event(id:int, session: SessionDep) -> dict:
+
+    result = event_repository.delete_event(session, id)
+    if result:
             return {"message":"이벤트 등록 성공"}
 
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="이벤트가 존재하지 않습니다.") 
 
 @event_router.delete("/")
-def delete_all_events() -> dict:
-    events.clear()
-    return {"message":"이벤트 전체 삭제 성공"}
-    '''
+def delete_all_events(session: SessionDep) -> dict:
+    rowcount = event_repository.delete_all_event(session)
+    return {"message":"이벤트 전체 삭제 성공", "삭제된 개수":rowcount}
+
+@event_router.put("/{id}")
+def update_event(id: int, body: EventUpdate, session: SessionDep) -> Event:
+
+    event_data = body.model_dump(exclude_unset=True)
+    event = event_repository.update_event(session, id, event_data)
+
+    if event is not
+            return event # 수정이 반영된 event
+
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                        detail="이벤트가 존재하지 않습니다.") 
