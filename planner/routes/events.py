@@ -8,7 +8,7 @@ DELETE /event/      전체삭제
 '''
 
 
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Query
 from models.events import Event, EventCreate, EventUpdate
 from sqlmodel import Session
 from database.connection import get_session
@@ -26,10 +26,32 @@ SessionDep = Annotated[Session, Depends(get_session)]
 # -> 응답 타입 list[Event]  모델로 응답시 fastapi 가 json 포맷 변환해서 반환
 @event_router.get("/")
 #def get_all_events(session: Annotated[Session, Depends(get_session)]) -> list[Event]:
-def get_all_events(session: SessionDep) -> list[Event]:
+def get_all_events(
+        session: SessionDep,
+        location: str | None = None, 
+        skip: Annotated[int, Query(ge=0)] = 0,
+        limit: Annotated[int, Query(ge=1, le=100)] = 10 ) -> list[Event]:
     #result = event_repository.get_events(session)
     #return result
-    return event_repository.get_events(session)
+    return event_repository.get_events(session, location, skip, limit)
+
+# ## 문제2) 이벤트 목록 필터
+# `GET /event/?location=Zoom&skip=0&limit=10`
+# - `queries/events.py` 의 `get_events(session, location, skip, limit)` 를 SQL 로
+# - location(생략 가능) 이 있을 때만 `WHERE location = :location` 을 붙인다
+# - `ORDER BY id OFFSET :skip LIMIT :limit` (라우트에서 limit 1~100 검증 : `Query(ge=1, le=100)`)
+# - 힌트 : SQL 문자열은 조건에 따라 이어 붙이되, **값은 항상 `:이름` + params dict** 로
+
+
+
+## 문제3) 제목 검색
+# `GET /event/search?keyword=Fast` : 제목에 keyword 가 들어간 이벤트
+# - `WHERE title LIKE '%' || :keyword || '%'` (또는 값 쪽에서 `f"%{keyword}%"`)
+# - `/event/{id}` 보다 먼저 등록 (아니면 "search" 를 id 로 읽으려다 422)
+@event_router.get("/search")
+def search_events(session: SessionDep, keyword:str) -> list[Event]:
+    event_list = event_repository.search_events(session, keyword)
+    return event_list
 
 # prefix="/event"
 @event_router.get("/{id}")

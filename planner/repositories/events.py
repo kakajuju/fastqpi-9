@@ -14,8 +14,33 @@ def to_json(tags: list[str]) -> str:
     return json.dumps(tags, ensure_ascii=False)    # 한글사용  \uXXXX \uF10B
 
 # event 전체조회
-def get_events(session:Session) -> list[Event]:
-    rows = session.exec(text(f'SELECT {EVENT_COLUMNS} FROM event ORDER BY id ')).mappings().all()
+def get_events(session:Session, location: str | None = None, skip:int = 0, limit:int = 10) -> list[Event]:
+    
+    sql = f'SELECT {EVENT_COLUMNS} FROM event '
+    
+    params:dict = {"skip":skip, "limit":limit}
+    
+    if location is not None:
+        sql += " WHERE location = :location "
+        params["location"] = location       #params dict key value 추가
+    
+    sql += " ORDER BY id OFFSET :skip LIMIT :limit "
+    
+    rows = session.exec(text(sql), params=params).mappings().all()
+    
+    result = [Event.model_validate(row) for row in rows]
+    
+    return result
+
+def search_events(session:Session, keyword:str) -> list[Event]:
+    
+    # - `WHERE title LIKE '%' || :keyword || '%'` (또는 값 쪽에서 `f"%{keyword}%"`)
+    rows = session.exec(text(f"SELECT {EVENT_COLUMNS} FROM event WHERE title LIKE '%' || :keyword || '%'  ORDER BY id ")
+                        ,params={"keyword":keyword}).mappings().all()
+    
+    # rows = session.exec(text(f'SELECT {EVENT_COLUMNS} FROM event WHERE title LIKE :keyword ORDER BY id ')
+    #                         ,params={"keyword":f"%{keyword}%"}).mappings().all()
+    
     result = [Event.model_validate(row) for row in rows]
     return result
 

@@ -39,3 +39,15 @@ class UserSignIn(SQLModel):
         }
     }
 
+## 문제4) 회원 목록 (비밀번호 숨기기)
+# - models/users.py 에 `UserOut` (id, email) 모델
+# - `GET /user/` : `SELECT id, email FROM users` → `list[UserOut]` (ORM 버전은 전부 읽고 응답 모델이 걸렀지만, SQL 은 처음부터 필요한 컬럼만)
+
+class UserOut(SQLModel):
+    id: int
+    email: str
+    
+#- 응답 모델 `UserStat` (email, count)
+class UserStat(SQLModel):
+    email:str
+    count:int

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, status, Depends
 
-from models.users import User, UserSignIn, UserCreate
+from models.users import User, UserSignIn, UserCreate, UserOut, UserStat
 from database.connection import get_session
 from typing import Annotated
 from sqlmodel import Session
@@ -59,3 +59,19 @@ def get_user_events(session:SessionDep, user_id:int) -> list[Event]:
                                         detail="존재하지 않는 사용자입니다.")
     event_list = event_repository.get_events_by_creator_id(session, user_id)
     return event_list
+
+# `GET /user/` : `SELECT id, email FROM users` → `list[UserOut]`
+#@user_router.get("/", response_model=UserOut)
+@user_router.get("/")
+def get_all_users(session:SessionDep) -> list[UserOut]:
+    user_list = user_repository.get_users(session)
+    return user_list
+
+
+# ## 문제5) 이벤트 수 통계
+# `GET /user/stats` : 회원별 이벤트 수 `[{"email": "a@b.com", "count": 2}, ...]`
+# - 이벤트가 없는 회원도 0 으로 나오게 `LEFT JOIN` + `GROUP BY` (문제1 의 3번 SQL)
+@user_router.get("/stats")
+def user_stats(session:SessionDep) -> list[UserStat]:
+    user_stats = user_repository.get_user_stats(session)
+    return user_stats
