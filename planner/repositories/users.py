@@ -15,7 +15,7 @@ def get_user_by_email(session:Session, email:str) -> User | None :
 
 
 # pk 인 id 값 기반 단건 조회
-def get_user(session:Session, email:str) -> User | None :
+def get_user(session:Session, user_id:int) -> User | None :
     
     row = session.exec(text(f" select {USER_COLUMNS} from users WHERE id = :user_id "),
                 params={"user_id":user_id}).mappings().first()

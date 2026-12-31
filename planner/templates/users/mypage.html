@@ -5,7 +5,7 @@
 {% block content %}
     <h1>mypage</h1>
     <p>{{user.email}} 님의 마이페이지</p>
-    <p>이벤트 갯수 : {{evemts | length}}</p>
+    <p>이벤트 개수 : {{events | length}}</p>
 
     {% for event in events %}
         <p>{{event.title}}</p>

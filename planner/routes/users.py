@@ -12,7 +12,7 @@ from models.events import Event
 from repositories import events as event_repository
 
 from auth.hash_password import HashPassword
-from auth.session import login_user, logout_user, get_login_user
+from auth.session import login_user, logout_user, get_login_user, LoginUserDep, RequiredUserDep
 
 from routes.templating import templates
 
@@ -150,7 +150,8 @@ def user_stats(session:SessionDep) -> list[UserStat]:
     return user_stats
 
 @user_router.get("/mypage")
-def mypage(request:Request, session:SessionDep):
+# def mypage(request:Request, session:SessionDep, user:LoginUserDep):   # user 정보를 획득하는 단계까지만
+def mypage(request:Request, session:SessionDep, user:RequiredUserDep):
 
     # print(request.session["email"])
     # print(request.session["user_id"])
@@ -162,6 +163,9 @@ def mypage(request:Request, session:SessionDep):
 
     user = user_repository.get_user(session, user_id)
     '''
+
+    #RequiredUserDep 내부에서 user 찾기, 없으면 raise Exception 처리가 포함되어있어서...
+
     user = get_login_user(request, session)
     if user is None:
         return redirect("/user/login")
