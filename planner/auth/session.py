@@ -2,8 +2,13 @@
 # 로그인 처리 세션 관리
 
 
-from fastapi import Request
+from fastapi import Request, Depends
 from models.users import User
+
+from database.connection import get_session
+from repositories import users as user_repository
+from sqlmodel import Session
+from typing import Annotated
 
 SESSION_USER_ID = "user_id"
 SESSION_EMAIL = "email"
@@ -17,3 +22,28 @@ def login_user(request:Request, user:T=User) -> None:
 
 def logout_user(request:Request) -> None:
     request.session.clear() #세션 청소 (초기화)
+
+
+def get_login_user_id(request:Request) -> int | None:
+    id = request.session.get(SESSION_USER_ID)
+    return id  #로그인 되어있으면 id, 없으면 None
+
+# SessionDep = Annotated[Session, Depends(get_session)]
+
+def get_login_user(request:Request, session:Annotated[Session, Depends(get_session)]) -> User | None:
+    id = request.session.get(SESSION_USER_ID)
+    if id is None:
+        return None
+
+    # id 로 계정정보를 찾아서 User return
+    user = user_repository.get_user(session, id)    # select * from users where id = :id
+
+    # db에 해당 user 정보가 없다? 삭제됐다.
+    # stats 변수 1 정상, 2 휴먼, 3 탈퇴, 4 정지
+    # select * from users where id = :id AND stats = 1
+    if user is None: #로그인 세션에 저장해놨는데, 그 사이에 탈퇴해서 삭제됐다.
+        request.session.clear()
+
+    return user
+
+    
