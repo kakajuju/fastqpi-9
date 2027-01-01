@@ -16,9 +16,9 @@
 
         {% if request.session.get("user_id") %}
             <a href="/user/mypage">마이페이지</a>
-            <from method="post" action="/user/logout">
+            <form method="post" action="/user/logout">
                 <button type="submit">로그아웃</button>
-            </from>
+            </form>
         {% else %}
             <a href="/user/login">로그인</a>
             <a href="/user/signup">회원가입</a>

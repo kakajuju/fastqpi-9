@@ -15,7 +15,7 @@ SESSION_EMAIL = "email"
 
 # 로그인 : 세션에 사용자 정보 저장
 
-def login_user(request:Request, user:T=User) -> None:
+def login_user(request:Request, user:User) -> None:
     request.session.clear() #세션 청소 (초기화)
     request.session[SESSION_USER_ID] = user.id
     request.session[SESSION_EMAIL] = user.email

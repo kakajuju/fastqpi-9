@@ -118,7 +118,7 @@ def signin_user(user: UserSignIn, session:SessionDep) -> dict:
                                     detail="존재하지 않는 사용자입니다.")
     
     # 비밀번호 일치 여부
-    if user_exist.password != user.password:
+    if not hash_password.verify_hash(user.password, user_exist.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                                             detail="잘못된 로그인 정보입니다.")
         
@@ -176,7 +176,7 @@ def mypage(request:Request, session:SessionDep, user:RequiredUserDep):
     # mypage 사용자정보 + 그 사용자가 등록한 이벤트 목록
     return templates.TemplateResponse(request, "users/mypage.html", context={"user":user, "events":events})
 
-@user_router.post("/loguot")
+@user_router.post("/logout")
 def logout(request:Request):
     logout_user(request)
     return redirect("/user/signup")
